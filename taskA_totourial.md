@@ -1,105 +1,166 @@
-# Task A Tutorial — Lab 4: Tổng quan và cách chạy
+# Task A Tutorial - Lab 4: Producer, Spark Streaming và bàn giao
 
-Tài liệu này là điểm bắt đầu cho người tiếp nhận workspace Lab 4. Mục tiêu là giúp kiểm tra môi trường, xác minh dữ liệu đầu vào và tạo các artifact nền trước khi thực hiện Task B, C và D.
+Tài liệu này là hướng dẫn chạy lại phần việc của Member A và là tài liệu bàn giao cho các task tiếp theo.
 
-> Tất cả lệnh bên dưới chạy bằng **PowerShell tại thư mục gốc của project**: `C:\lab4-bigdata`.
+Tất cả lệnh dưới đây chạy bằng **PowerShell tại project root**:
 
-## 1. Tổng quan luồng công việc
-
-Lab 4 được triển khai theo chuỗi phụ thuộc sau:
-
-```text
-Task A: chuẩn bị workspace + preflight dữ liệu
-        ↓
-Task B (T1): fit historical baseline
-        ↓
-Task C (T2): score event + evaluate + calibrate threshold
-        ↓
-Task D (T3/T4): semantic action key + human review + outbox/recovery
+```powershell
+Set-Location C:\lab4-bigdata
 ```
 
-Task A không thay thế phần cài đặt của các task sau. Nó tạo nền tảng để các thành viên có cùng dữ liệu, schema và cách chạy.
+## 1. Task A nằm ở đâu trong toàn bộ Lab 4?
 
-| Task | Vai trò chính | Kết quả quan trọng |
+Task A có hai giai đoạn khác nhau:
+
+```text
+A - Chuẩn bị input và handoff
+        |
+        v
+B/T1 - Tạo baseline từ Silver
+        |
+        v
+C/T2 - Chấm điểm, đánh giá và chọn threshold
+        |
+        v
+Khóa policy bằng init_sandbox.py
+        |
+        v
+A - Chạy Spark Streaming trên Test data
+        |
+        v
+D/T4 - Human review, dispatch và recovery
+        |
+        v
+E/T5 - Audit chain và dashboard
+```
+
+### Vai trò của từng task
+
+| Phần | Việc chính | Đầu ra người sau cần dùng |
 |---|---|---|
-| A | Chuẩn bị, xác minh input và handoff | `work/input_check.json`, `work/handoff.json`, `work/gold_context.json` |
-| B / T1 | Tính baseline lịch sử cho 20 sensor | `work/baseline.json` |
-| C / T2 | Chấm điểm event, đánh giá nhãn và chọn threshold | `work/validation_report.json`, `work/candidate_policy.json` |
-| D / T3-T4 | Khóa policy, chống tạo ticket trùng, review và recovery | `work/sandbox/`, `evidence/taskD-local/` |
+| A - Preparation | Kiểm tra Starter, checksum và upstream handoff | `work/input_check.json`, `work/handoff.json`, `work/gold_context.json` |
+| B/T1 - Baseline | Tính trạng thái bình thường cho 20 sensor | `work/baseline.json` |
+| C/T2 - Evaluation | Tính score, đánh giá 600 validation rows, chọn policy | `work/validation_report.json`, `work/candidate_policy.json` |
+| A - Producer/T3 | Chạy Spark 3 lần và kiểm tra G03/G04 | `work/stream_run_*.json`, `work/G03.json`, `work/G04.json` |
+| D/T4 - Reviewer/Operator | Duyệt ALERT, dispatch và recovery sau lỗi | `work/review_*.json`, `work/recovered.json`, `work/repeated.json` |
+| E/T5 - Analyst/Auditor | Kiểm tra audit chain và tạo dashboard | `work/audit_challenge.json`, `work/dashboard.html` |
 
-## 2. Chuẩn bị môi trường
+Task A không tự chọn lại threshold. A sử dụng policy đã được Task C chọn và khóa.
 
-Yêu cầu tối thiểu:
+## 2. Các file quan trọng
 
-- Python `>= 3.11`.
-- Có file `Lab4-Student-Starter.zip` tại thư mục gốc nếu workspace chưa có `tools/`, `schemas/` và `data/`.
-- Không cần khởi động Spark, Docker hoặc Kubernetes cho các bước offline của A, B và C.
+```text
+data/upstream/silver_lab3.jsonl
+    9.710 dòng lịch sử, dùng để tạo baseline ở B/T1
 
-Kiểm tra vị trí hiện tại và Python:
+data/events/validation.csv
+data/labels/validation_labels.csv
+    600 dòng có nhãn, dùng để chọn threshold ở C/T2
+
+data/events/test/part-*.csv
+    600 dòng Test, dùng để chạy Spark ở A/T3
+
+schemas/decision_contract.json
+    Các luật và hằng số cố định của hệ thống
+
+templates/decision_impl.py
+    Code của fit_baseline, score_event, evaluate và make_action_key
+
+tools/run_lab.py
+    Chạy preflight, baseline và calibrate
+
+tools/init_sandbox.py
+    Khóa policy và tạo sandbox local
+
+tools/stream_decisions.py
+    Chạy Spark Structured Streaming
+
+src/action_server.py
+    HTTP server nhận và lưu decisions
+
+work/
+    Artifact sinh ra trong quá trình chạy; không commit thư mục này
+```
+
+## 3. Chuẩn bị workspace
+
+Kiểm tra Python và project root:
 
 ```powershell
 Get-Location
 python --version
 ```
 
-Nếu chưa có dữ liệu Starter, giải nén bằng script có sẵn:
+Python cần từ `3.11` trở lên.
+
+Nếu project chưa có Starter, đặt `Lab4-Student-Starter.zip` tại root rồi chạy:
 
 ```powershell
 python setup_starter.py
 ```
 
-Script này đưa các thư mục `tools/`, `schemas/`, `manifests/`, `data/` vào root và không ghi đè các file code đã có trong `templates/`.
-
 Kiểm tra các file bắt buộc:
 
 ```powershell
 Test-Path .\tools\run_lab.py
+Test-Path .\tools\stream_decisions.py
+Test-Path .\src\action_server.py
 Test-Path .\schemas\decision_contract.json
-Test-Path .\data\upstream\silver_lab3.jsonl
-Test-Path .\data\upstream\gold_lab3.json
 Test-Path .\manifests\inputs_convenience.json
+Test-Path .\data\upstream\silver_lab3.jsonl
+Test-Path .\data\events\test
 ```
 
-Tất cả kết quả cần là `True`. Nếu có `False`, kiểm tra lại đang đứng ở project root và đã chạy `setup_starter.py`.
+Tất cả phải trả về `True`.
 
-## 3. Các thư mục và file chính
+## 4. Cấu hình Spark trên Windows
+
+PySpark 4.0.1 của workspace sử dụng Hadoop 3.4.1. Windows cần `winutils.exe`, `hadoop.dll` và `hdfs.dll`.
+
+Gói native đã được đặt ở:
 
 ```text
-config/                 cấu hình local
-data/                   dữ liệu event, label và dữ liệu upstream
-evidence/               bằng chứng chạy kiểm thử/giao nhận
-manifests/              manifest dùng để xác minh checksum input
-schemas/                contract và schema của policy
-src/                    action server, common utilities và runtime
-templates/decision_impl.py
-                        nơi triển khai các hàm của B, C và D
-tests/                  public tests và test riêng của Task B
-tools/run_lab.py        CLI cho preflight, baseline và calibrate
-tools/init_sandbox.py   khởi tạo sandbox local sau khi policy được khóa
-work/                   output sinh ra khi chạy; không xem là source code
+.hadoop/package/hadoop-3.4.1/bin/
 ```
 
-Các hàm được hoàn thiện theo thứ tự:
-
-1. Task B: `fit_baseline()`.
-2. Task C: `score_event()` và `evaluate()`.
-3. Task D: `make_action_key()` và các luồng review/dispatch/recovery.
-
-## 4. Chạy Task A: preflight
-
-Đây là bước bắt buộc trước khi sửa hoặc chạy các task sau:
+Trong **mỗi PowerShell chạy Spark**, thiết lập lại biến môi trường:
 
 ```powershell
-python tools/run_lab.py preflight --trusted-manifest manifests/inputs_convenience.json
+$env:HADOOP_HOME = `
+  (Resolve-Path .\.hadoop\package\hadoop-3.4.1).Path
+
+$env:Path = "$env:HADOOP_HOME\bin;$env:Path"
+$env:PYSPARK_PYTHON = "python"
+$env:PYSPARK_DRIVER_PYTHON = "python"
 ```
 
-Kết quả thành công:
+Kiểm tra:
+
+```powershell
+Test-Path "$env:HADOOP_HOME\bin\winutils.exe"
+Get-Command winutils.exe
+```
+
+Kết quả cần là `True` và hiển thị đúng `winutils.exe`.
+
+Nếu workspace mới không có `.hadoop`, cần lấy lại gói Hadoop 3.4.1 native từ release đã dùng cho workspace này, rồi đặt đúng cấu trúc `hadoop-3.4.1/bin/`.
+
+## 5. Chuẩn bị input và policy
+
+### 5.1. Preflight
+
+```powershell
+python tools/run_lab.py preflight `
+  --trusted-manifest manifests/inputs_convenience.json
+```
+
+Kết quả cần có:
 
 ```text
 Inputs verified.
 ```
 
-Xem các artifact được tạo:
+Artifact cần bàn giao:
 
 ```powershell
 Get-Content .\work\input_check.json
@@ -107,52 +168,60 @@ Get-Content .\work\handoff.json
 Get-Content .\work\gold_context.json
 ```
 
-Các kiểm tra quan trọng:
+Giá trị tham khảo của bộ Starter:
 
-- `input_check.json` có danh sách file đã verify, checksum manifest, số dòng Silver/Gold và mốc thời gian lịch sử.
-- `handoff.json` cho biết mode upstream, số dòng Silver/Gold và cutoff dùng cho baseline.
-- `gold_context.json` là ngữ cảnh Gold được xuất ra để đối chiếu trong Task B.
+```text
+silver_rows = 9710
+gold_rows = 20
+handoff_mode = course-fallback
+fit_cutoff_utc = 2026-02-09T00:00:00Z
+```
 
-Với bộ Starter hiện tại, thường kỳ vọng `silver_rows = 9710`, `gold_rows = 20` và `handoff_mode = course-fallback`. Khi dữ liệu hoặc manifest thay đổi, ưu tiên giá trị thực tế từ artifact vừa sinh thay vì chép số từ tài liệu cũ.
-
-## 5. Kiểm tra nhanh sau preflight
-
-Chạy test riêng của Task B:
+### 5.2. Kiểm tra và tạo baseline
 
 ```powershell
 python -m unittest discover -s tests -p 'test_task_b_baseline.py' -v
 ```
 
-Chạy public tests:
+Kỳ vọng:
+
+```text
+Ran 9 tests
+OK
+```
+
+Tạo baseline:
+
+```powershell
+python tools/run_lab.py baseline `
+  --trusted-manifest manifests/inputs_convenience.json
+```
+
+Kiểm tra:
+
+```powershell
+Get-Content .\work\baseline.json
+```
+
+Kỳ vọng:
+
+```text
+20 sensor
+Tổng n = 9710
+S01 n = 486
+```
+
+### 5.3. Calibrate và chọn policy
+
+Sau khi B và C đã hoàn thiện:
 
 ```powershell
 python -m unittest discover -s tests -p 'test_public.py' -v
 ```
 
-Nếu B, C hoặc D chưa hoàn thành, public tests có thể còn lỗi `NotImplementedError`. Đó là trạng thái bình thường trong giai đoạn bàn giao từng task; không nên sửa code của task khác chỉ để ép test đi qua.
+Kỳ vọng là `8/8`.
 
-## 6. Chạy tiếp các task sau
-
-### 6.1. Task B — baseline
-
-Sau khi `fit_baseline()` đã được triển khai:
-
-```powershell
-python tools/run_lab.py baseline --trusted-manifest manifests/inputs_convenience.json
-Get-Content .\work\baseline.json
-```
-
-Task B cần bàn giao cho C:
-
-- `templates/decision_impl.py` có `fit_baseline()` đúng contract.
-- `work/input_check.json`, `work/handoff.json` và `work/baseline.json`.
-- Kết quả test Task B.
-
-Không chạy `init_sandbox.py` chỉ với riêng baseline; cần chờ các hàm của C và D hoàn thiện.
-
-### 6.2. Task C — calibrate
-
-Sau khi đã có baseline và triển khai `score_event()`/`evaluate()`:
+Chạy calibrate:
 
 ```powershell
 python tools/run_lab.py calibrate `
@@ -160,64 +229,333 @@ python tools/run_lab.py calibrate `
   --team team-01
 ```
 
-Kết quả chính:
+Kết quả tham khảo:
 
-- `work/validation_report.json`: kết quả của các threshold và comparator.
-- `work/validation_predictions.json`: dự đoán theo threshold được chọn.
-- `work/candidate_policy.json`: policy ứng viên kèm hash code/baseline/contract.
+```text
+selected threshold = 1.50
+cost_units = 804
+```
 
-Sau khi policy được chấp nhận, phải **freeze** `templates/decision_impl.py`; mọi thay đổi sau đó làm mất tính hợp lệ của hash policy.
+Các artifact:
 
-### 6.3. Task D — sandbox và recovery
+```text
+work/validation_report.json
+work/validation_predictions.json
+work/candidate_policy.json
+```
 
-Khởi tạo sandbox sau khi B và C đã PASS, policy đã được khóa:
+### 5.4. Khóa policy
 
 ```powershell
 python tools/init_sandbox.py
 ```
 
-Task D tiếp tục với action server và các governance tests. Xem chi tiết lệnh chạy ở `TaskD_Tutorial.md`. Kết quả local thường được lưu dưới `evidence/taskD-local/`.
-
-## 7. Quy tắc làm việc và bàn giao
-
-- Luôn chạy lệnh từ project root.
-- Chạy `preflight` lại sau khi thay đổi input, manifest hoặc upstream handoff.
-- Không sửa trực tiếp các file sinh trong `work/` để tạo bằng chứng giả; hãy chạy lại CLI.
-- Không dùng dữ liệu test label để tùy chỉnh logic hoặc threshold.
-- Giữ lại command, output và hash code dùng trong lần chạy.
-- Không commit token, credential hoặc file bí mật trong `work/sandbox/tokens/`.
-- Khi nhận task mới, đọc artifact của task trước rồi mới chạy bước tiếp theo.
-
-Một mẫu bàn giao ngắn:
+Lệnh này tạo:
 
 ```text
-Task đã hoàn thành: A/B/C/D
-Code chính: <file và hàm đã sửa>
-Lệnh đã chạy: <command>
-Test: <x/y PASS>
-Artifact: <các file work/evidence>
-Hash/policy: <nếu có>
-Vấn đề còn lại: <nếu có>
+work/lock_receipt.json
+work/sandbox/service_config.json
+work/sandbox/tokens/
+work/sandbox/databases/
 ```
 
-## 8. Xử lý lỗi thường gặp
+Sau bước này không sửa `templates/decision_impl.py`. Nếu sửa code sau khi khóa, phải chạy lại `calibrate` và tạo lại sandbox bằng `--reset`.
 
-| Hiện tượng | Cách kiểm tra |
+## 6. Chạy Action Server
+
+Mở **PowerShell thứ nhất** và giữ cửa sổ này chạy:
+
+```powershell
+python src/action_server.py `
+  --config work/sandbox/service_config.json `
+  --state work/sandbox/databases `
+  --port 8765
+```
+
+Kết quả cần có:
+
+```text
+Sandbox Action Server listening on http://127.0.0.1:8765
+```
+
+Kiểm tra từ PowerShell thứ hai:
+
+```powershell
+Test-NetConnection 127.0.0.1 -Port 8765
+```
+
+`TcpTestSucceeded` phải là `True`.
+
+Không đóng Action Server trong khi chạy các lệnh Spark, G03 hoặc G04.
+
+## 7. Chạy Spark Structured Streaming - T3
+
+Mở **PowerShell thứ hai**. Thiết lập token Producer trong đúng cửa sổ này:
+
+```powershell
+$env:LAB4_PRODUCER_TOKEN = `
+  (Get-Content .\work\sandbox\tokens\producer.token).Trim()
+```
+
+### 7.1. Lần đầu - first
+
+```powershell
+python tools/stream_decisions.py `
+  --mode spark `
+  --trusted-manifest manifests/inputs_convenience.json `
+  --checkpoint work/checkpoint-1 `
+  --label first
+```
+
+Kỳ vọng:
+
+```text
+first new=600 replay=0
+```
+
+Spark tự tạo `work/checkpoint-1`. Không tự tạo hoặc xóa thư mục này.
+
+### 7.2. Chạy lại - restart
+
+Giữ nguyên `checkpoint-1` và chạy:
+
+```powershell
+python tools/stream_decisions.py `
+  --mode spark `
+  --trusted-manifest manifests/inputs_convenience.json `
+  --checkpoint work/checkpoint-1 `
+  --label restart
+```
+
+Kỳ vọng:
+
+```text
+restart new=0 replay=0
+```
+
+Checkpoint giúp Spark nhớ rằng các file đã được đọc.
+
+### 7.3. Replay bằng checkpoint mới
+
+```powershell
+python tools/stream_decisions.py `
+  --mode spark `
+  --trusted-manifest manifests/inputs_convenience.json `
+  --checkpoint work/checkpoint-2 `
+  --label replay
+```
+
+Kỳ vọng:
+
+```text
+replay new=0 replay=600
+```
+
+Spark đọc lại 600 dòng vì `checkpoint-2` mới, nhưng Action Server không tạo decision trùng vì `action_key` vẫn giống lần đầu.
+
+### Checkpoint và action key khác nhau thế nào?
+
+```text
+Checkpoint  = Spark nhớ file/batch đã đọc
+action_key  = Action Server nhận diện cùng một sự kiện
+```
+
+Nếu checkpoint bị mất, Spark có thể đọc lại dữ liệu. `action_key` mới là lớp bảo vệ cuối cùng để không tạo quyết định/ticket trùng ở hệ thống bên ngoài.
+
+## 8. Chạy G03 và G04 - T4 phần của A
+
+Token của Member A là `producer.token`. Token này có các role `producer`, `reviewer` và `reader`, nên dùng được cho hai probe dưới đây.
+
+```powershell
+$env:LAB4_TOKEN = `
+  (Get-Content .\work\sandbox\tokens\producer.token).Trim()
+```
+
+### G03 - self-review
+
+Kiểm tra người tạo proposal không được tự duyệt:
+
+```powershell
+python tools/probe_governance.py self-review `
+  --out work/G03.json
+```
+
+Kết quả cần có:
+
+```text
+self-review 403
+```
+
+### G04 - changed-payload
+
+Kiểm tra payload bị sửa sau policy lock:
+
+```powershell
+python tools/probe_governance.py changed-payload `
+  --out work/G04.json
+```
+
+Kết quả cần có:
+
+```text
+changed-payload 409
+```
+
+Kiểm tra evidence:
+
+```powershell
+Get-Content .\work\G03.json
+Get-Content .\work\G04.json
+```
+
+Mỗi file cần có:
+
+```json
+"passed": true
+```
+
+## 9. Evidence cần bàn giao
+
+Các file quan trọng cho người làm D/E:
+
+```text
+work/input_check.json
+work/handoff.json
+work/gold_context.json
+work/baseline.json
+work/validation_report.json
+work/candidate_policy.json
+work/lock_receipt.json
+
+work/stream_run_first.json
+work/stream_run_restart.json
+work/stream_run_replay.json
+work/stream_progress_first.json
+work/stream_progress_restart.json
+work/stream_progress_replay.json
+
+work/G03.json
+work/G04.json
+```
+
+Kiểm tra nhanh:
+
+```powershell
+Get-ChildItem .\work -Filter 'stream_*.json'
+Get-ChildItem .\work -Filter 'G0[34].json'
+```
+
+Nếu dùng PySpark 4.0.1 và gặp lỗi `not JSON serializable` khi ghi `stream_progress_*.json`, phần ghi progress trong `tools/stream_decisions.py` cần chuyển mỗi `StreamingQueryProgress` qua JSON:
+
+```python
+progress = [json.loads(item.json) for item in query.recentProgress]
+write_json(work_dir / f"stream_progress_{args.label}.json", progress)
+```
+
+Lỗi này xảy ra ở bước ghi evidence sau khi Spark đã xử lý dữ liệu; không được dùng nó làm lý do chạy lại `first` nếu database đã có 600 decisions. Trước khi chạy lại, kiểm tra số decisions và checkpoint.
+
+## 10. Bàn giao cho Task D và E
+
+### Bàn giao cho D
+
+Người làm D cần biết:
+
+- Action Server đang chạy ở `http://127.0.0.1:8765`.
+- Policy đã khóa trong `work/lock_receipt.json`.
+- Có 600 decisions trong sandbox.
+- A đã kiểm tra G03/G04.
+- D tiếp tục với `reviewer.token`, `operator.token` và các G05-G11.
+- Không chạy lại `init_sandbox.py --reset` nếu không có yêu cầu rõ ràng vì sẽ xóa sandbox local.
+
+Tài liệu tiếp theo:
+
+```text
+TaskD_Tutorial.md
+```
+
+### Bàn giao cho E
+
+Sau khi D hoàn thành review, dispatch và recovery, E dùng snapshot cuối để:
+
+- Kiểm tra hash chain và anchor.
+- Chạy audit challenge.
+- Tạo dashboard.
+
+Không commit các file sau:
+
+```text
+work/sandbox/tokens/
+work/sandbox/databases/
+work/checkpoint-*/
+```
+
+Đây là credential, SQLite state và runtime checkpoint local.
+
+## 11. Các lỗi thường gặp
+
+| Lỗi | Nguyên nhân và cách xử lý |
 |---|---|
-| `tools/run_lab.py` không tồn tại | Đứng sai thư mục hoặc chưa chạy `python setup_starter.py` |
-| Không có `work/input_check.json` | Chạy lại `preflight` và kiểm tra command có báo `Inputs verified.` |
-| Checksum không khớp | Không tự sửa manifest; kiểm tra file Starter và nguồn dữ liệu |
-| Không có `baseline.json` | Chạy `baseline` sau khi `fit_baseline()` đã hoàn thiện |
-| Public test lỗi `NotImplementedError` | Xác định lỗi thuộc B, C hay D; chỉ sửa phần thuộc task hiện tại |
-| Kết quả khác tài liệu mẫu | Đối chiếu artifact và dataset thực tế trước; tài liệu mẫu không thay thế bằng chứng chạy mới |
+| `tools/run_lab.py not found` | Đang đứng sai thư mục hoặc chưa chạy `setup_starter.py`. |
+| `HADOOP_HOME ... unset` | Thiết lập lại `HADOOP_HOME` trong đúng PowerShell chạy Spark. |
+| `NativeIO$Windows.access0` | Windows chưa nhận `winutils.exe`/native Hadoop binaries. |
+| `KeyError: LAB4_PRODUCER_TOKEN` | Thiết lập lại token trong đúng PowerShell chạy Spark. |
+| `KeyError: LAB4_TOKEN` | Thiết lập token Producer/Reviewer cho governance probe. |
+| `Connection refused` | Action Server chưa chạy hoặc sai port. |
+| `process ... terminated` sau khi có prompt | Thường là Spark đã đóng các process con; kiểm tra checkpoint, database và output trước khi kết luận lỗi. |
+| `not JSON serializable` | PySpark 4 trả về progress object có UUID; chuyển `item.json` thành dict trước khi ghi JSON. |
+| Muốn chạy `restart` | Không xóa `work/checkpoint-1`. |
+| Muốn chạy `replay` | Dùng checkpoint mới, ví dụ `work/checkpoint-2`. |
 
-## 9. Checklist trước khi chuyển cho người tiếp theo
+## 12. Checklist bàn giao Task A
 
-- [ ] Đang ở đúng project root.
-- [ ] Python đạt phiên bản tối thiểu.
-- [ ] Các file Starter bắt buộc tồn tại.
-- [ ] Preflight báo `Inputs verified.`.
-- [ ] Đã lưu `work/input_check.json` và `work/handoff.json`.
-- [ ] Đã chạy test thuộc phạm vi task hiện tại.
-- [ ] Đã ghi rõ artifact, command và vấn đề còn lại.
-- [ ] Không đưa credential/token vào commit hoặc báo cáo.
+- [ ] Đang ở project root và Python đạt yêu cầu.
+- [ ] Starter files tồn tại.
+- [ ] `preflight` báo `Inputs verified.`.
+- [ ] Task B tests đạt `9/9`.
+- [ ] Public tests đạt `8/8` trước khi khóa policy.
+- [ ] `calibrate` chọn threshold `1.50`, `cost_units = 804`.
+- [ ] `lock_receipt.json` tồn tại và hash code khớp policy.
+- [ ] Action Server đang chạy ở port `8765`.
+- [ ] Spark `first`: `new=600 replay=0`.
+- [ ] Spark `restart`: `new=0 replay=0`.
+- [ ] Spark `replay`: `new=0 replay=600`.
+- [ ] G03: HTTP `403`, `passed=true`.
+- [ ] G04: HTTP `409`, `passed=true`.
+- [ ] Đã lưu các file `stream_run_*`, `stream_progress_*`, `G03.json`, `G04.json`.
+- [ ] Không commit token, SQLite hoặc checkpoint.
+
+## 13. Mẫu handoff ngắn
+
+```text
+Task A/T3: PASS
+
+Policy:
+- threshold: 1.50
+- cost_units: 804
+
+Spark:
+- first: new=600, replay=0
+- restart: new=0, replay=0
+- replay: new=0, replay=600
+
+Governance:
+- G03 self-review: HTTP 403, passed=true
+- G04 changed-payload: HTTP 409, passed=true
+
+Artifacts:
+- work/stream_run_first.json
+- work/stream_run_restart.json
+- work/stream_run_replay.json
+- work/stream_progress_first.json
+- work/stream_progress_restart.json
+- work/stream_progress_replay.json
+- work/G03.json
+- work/G04.json
+
+Next owner:
+- D tiếp tục G05-G11 với reviewer/operator token.
+- E tiếp tục audit chain và dashboard sau khi D hoàn thành.
+
+Lưu ý:
+- Không commit token, SQLite hoặc checkpoint.
+```

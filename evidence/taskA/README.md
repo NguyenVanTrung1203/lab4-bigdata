@@ -38,4 +38,23 @@ G04 changed-payload: HTTP 409, passed=true
 
 Task D should continue with the running Action Server and use the reviewer/operator roles for G05-G11. Task E can use the final post-recovery snapshot for audit and dashboard work.
 
+## Restoring the handoff in a fresh clone
+
+The `work/` directory is intentionally ignored. To let the tools consume the non-secret handoff artifacts in a fresh clone, run from the project root:
+
+```powershell
+New-Item -ItemType Directory -Force .\work | Out-Null
+Copy-Item .\evidence\taskA\input_check.json .\work\input_check.json
+Copy-Item .\evidence\taskA\handoff.json .\work\handoff.json
+Copy-Item .\evidence\taskA\gold_context.json .\work\gold_context.json
+Copy-Item .\evidence\taskA\baseline.json .\work\baseline.json
+Copy-Item .\evidence\taskA\validation_report.json .\work\validation_report.json
+Copy-Item .\evidence\taskA\candidate_policy.json .\work\candidate_policy.json
+python tools/init_sandbox.py
+```
+
+`init_sandbox.py` creates fresh local tokens, SQLite databases and `work/lock_receipt.json`. Do not copy tokens, SQLite files or checkpoints from another machine.
+
+The Spark progress/run files and `G03.json`/`G04.json` in this directory are immutable handoff evidence; the next member does not need to copy them into `work/` unless a local tool explicitly asks for them.
+
 Do not commit tokens, SQLite databases, `work/sandbox/`, or checkpoint directories.

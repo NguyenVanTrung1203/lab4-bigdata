@@ -1,0 +1,180 @@
+{
+  "task": "D",
+  "role": "Reviewer/Operator",
+  "scope": "Local functional verification",
+  "runtime": "Python HTTP batches",
+  "spark_evidence": false,
+  "code_commit": "74cc4fb",
+  "policy_id": "f698dc48aa5c54bf986f68dcbbd1613ee84f3c6acd1b86f731f60512d4b06e59",
+  "decision_code_sha256": "f7bb143b3923bb2d6d503224a8a20ff08583a2e3b83c75a1f0802551951b4cdf",
+  "threshold": "1.50",
+  "stages": {
+    "initial": {
+      "source_file": "work/d_local_initial_snapshot.json",
+      "source_sha256": "b139c84c05c535279ef7e8d585bb44a3d4c5cbb4ad116161a1f25c9bb8365e5f",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "PENDING": 113
+      },
+      "outbox_count": 0,
+      "outbox_statuses": {},
+      "receiver_tickets": 0,
+      "paused": false
+    },
+    "before_review": {
+      "source_file": "work/pre_review.json",
+      "source_sha256": "b139c84c05c535279ef7e8d585bb44a3d4c5cbb4ad116161a1f25c9bb8365e5f",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "PENDING": 113
+      },
+      "outbox_count": 0,
+      "outbox_statuses": {},
+      "receiver_tickets": 0,
+      "paused": false
+    },
+    "G08": {
+      "source_file": "work/post_review.json",
+      "source_sha256": "bed5640bf34dcd85d386b878273b49e7d9233256dd15b69aeef2a8ba35e071a2",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "REJECTED": 2,
+        "APPROVED": 3,
+        "PENDING": 108
+      },
+      "outbox_count": 3,
+      "outbox_statuses": {
+        "PENDING": 3
+      },
+      "receiver_tickets": 0,
+      "paused": false
+    },
+    "G09": {
+      "source_file": "work/blocked_snapshot.json",
+      "source_sha256": "a3a10fdab84742def837d8c2bf53b3beb53a986b2cd910c76e53a7a669023ff7",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "REJECTED": 2,
+        "APPROVED": 3,
+        "PENDING": 108
+      },
+      "outbox_count": 3,
+      "outbox_statuses": {
+        "PENDING": 3
+      },
+      "receiver_tickets": 0,
+      "paused": true
+    },
+    "G10": {
+      "source_file": "work/failure_snapshot.json",
+      "source_sha256": "5db74c35461e5ab2b000a760671dcf95ff1c94cce60eb7ca8a6a4aa16f529781",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "REJECTED": 2,
+        "APPROVED": 3,
+        "PENDING": 108
+      },
+      "outbox_count": 3,
+      "outbox_statuses": {
+        "PENDING": 3
+      },
+      "receiver_tickets": 1,
+      "paused": false
+    },
+    "G11_recovery": {
+      "source_file": "work/recovered_snapshot.json",
+      "source_sha256": "f70fb5937798ca08d81b2c27632f17bcd388f300cb6908d0dabf31cf98886afd",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "REJECTED": 2,
+        "DISPATCHED": 3,
+        "PENDING": 108
+      },
+      "outbox_count": 3,
+      "outbox_statuses": {
+        "DELIVERED": 3
+      },
+      "receiver_tickets": 3,
+      "paused": false
+    },
+    "G11_final": {
+      "source_file": "work/d_local_final_snapshot.json",
+      "source_sha256": "f70fb5937798ca08d81b2c27632f17bcd388f300cb6908d0dabf31cf98886afd",
+      "total_decisions": 600,
+      "unique_decision_ids": 600,
+      "routes": {
+        "NORMAL": 467,
+        "HOLD": 20,
+        "ALERT": 113
+      },
+      "decision_statuses": {
+        "RECORDED": 487,
+        "REJECTED": 2,
+        "DISPATCHED": 3,
+        "PENDING": 108
+      },
+      "outbox_count": 3,
+      "outbox_statuses": {
+        "DELIVERED": 3
+      },
+      "receiver_tickets": 3,
+      "paused": false
+    }
+  },
+  "recovery_response": {
+    "http_status": 200,
+    "result": {
+      "delivered": 3,
+      "receiver_deduplicated": 1
+    }
+  },
+  "repeated_response": {
+    "http_status": 200,
+    "result": {
+      "delivered": 0,
+      "receiver_deduplicated": 0
+    }
+  }
+}

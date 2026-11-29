@@ -1,0 +1,77 @@
+{
+  "scope": "Local post-review source cross-check",
+  "total_checked": 5,
+  "passed": true,
+  "records": [
+    {
+      "record_id": "L4T000522",
+      "sensor_id": "S02",
+      "source_file": "data/events/test/part-002.csv",
+      "csv_line": 123,
+      "csv_file_sha256": "cdc3562916e58b43e20103ff1a3cd51fb7ae59b0f78728799144bdc8180d4289",
+      "source_row": 522,
+      "source_sha256": "7ba71d62d9e1f371ce952eb62ff465ed45f246c83bf13be5b7231ec70ba1e82d",
+      "temperature_c": "16.90",
+      "score": "1.787401",
+      "decision_id": "054694f53a4da1a0c53f3b048e59532ffeb687e91471e6d4a2e5091d90575747",
+      "review_status": "REJECTED",
+      "passed": true
+    },
+    {
+      "record_id": "L4T000336",
+      "sensor_id": "S16",
+      "source_file": "data/events/test/part-001.csv",
+      "csv_line": 137,
+      "csv_file_sha256": "93e99b939bf6450b60fbb1c9fa6a77bc1b5f208e9f78266106f840ca101915dc",
+      "source_row": 336,
+      "source_sha256": "7ba71d62d9e1f371ce952eb62ff465ed45f246c83bf13be5b7231ec70ba1e82d",
+      "temperature_c": "30.62",
+      "score": "2.367463",
+      "decision_id": "0733557c567ee003a4df57b625c391fa4784ac47db47f1bec4aabe6782f204be",
+      "review_status": "APPROVED",
+      "passed": true
+    },
+    {
+      "record_id": "L4T000139",
+      "sensor_id": "S19",
+      "source_file": "data/events/test/part-000.csv",
+      "csv_line": 140,
+      "csv_file_sha256": "bf38f6009e32f2a9b47fee681f519420bae9719b6d90b0532fa5060bb26c59d2",
+      "source_row": 139,
+      "source_sha256": "7ba71d62d9e1f371ce952eb62ff465ed45f246c83bf13be5b7231ec70ba1e82d",
+      "temperature_c": "28.49",
+      "score": "1.547956",
+      "decision_id": "0971cd670f04d1da8eaaa7d5d659a459f8e6c8787efe70aa766c8af4054f83e3",
+      "review_status": "REJECTED",
+      "passed": true
+    },
+    {
+      "record_id": "L4T000468",
+      "sensor_id": "S08",
+      "source_file": "data/events/test/part-002.csv",
+      "csv_line": 69,
+      "csv_file_sha256": "cdc3562916e58b43e20103ff1a3cd51fb7ae59b0f78728799144bdc8180d4289",
+      "source_row": 468,
+      "source_sha256": "7ba71d62d9e1f371ce952eb62ff465ed45f246c83bf13be5b7231ec70ba1e82d",
+      "temperature_c": "31.33",
+      "score": "2.876703",
+      "decision_id": "0fca432c52f0cc6c55ff18374c64ce511c68c11c0ad536013375bec6a50b4353",
+      "review_status": "APPROVED",
+      "passed": true
+    },
+    {
+      "record_id": "L4T000554",
+      "sensor_id": "S14",
+      "source_file": "data/events/test/part-002.csv",
+      "csv_line": 155,
+      "csv_file_sha256": "cdc3562916e58b43e20103ff1a3cd51fb7ae59b0f78728799144bdc8180d4289",
+      "source_row": 554,
+      "source_sha256": "7ba71d62d9e1f371ce952eb62ff465ed45f246c83bf13be5b7231ec70ba1e82d",
+      "temperature_c": "31.81",
+      "score": "2.836234",
+      "decision_id": "114b7e235f862d67bdd4801f32bd78af8516eb3d88d9bbc03da6ef2efafc42c2",
+      "review_status": "APPROVED",
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+test_below (test_public.PublicDecisionTests.test_below) ... ok
+test_denominators (test_public.PublicDecisionTests.test_denominators) ... ok
+test_key_policy (test_public.PublicDecisionTests.test_key_policy) ... ok
+test_key_repeat (test_public.PublicDecisionTests.test_key_repeat) ... ok
+test_label_mismatch (test_public.PublicDecisionTests.test_label_mismatch) ... ok
+test_late (test_public.PublicDecisionTests.test_late) ... ok
+test_missing_baseline (test_public.PublicDecisionTests.test_missing_baseline) ... ok
+test_threshold_equality (test_public.PublicDecisionTests.test_threshold_equality) ... ok
+test_contract_values (test_task_b_baseline.BaselineTests.test_contract_values) ... ok
+test_cutoff_each_timestamp_and_timezone (test_task_b_baseline.BaselineTests.test_cutoff_each_timestamp_and_timezone) ... ok
+test_duplicate (test_task_b_baseline.BaselineTests.test_duplicate) ... ok
+test_even_median_and_mad (test_task_b_baseline.BaselineTests.test_even_median_and_mad) ... ok
+test_floor_and_small_sensor (test_task_b_baseline.BaselineTests.test_floor_and_small_sensor) ... ok
+test_half_up_without_early_rounding (test_task_b_baseline.BaselineTests.test_half_up_without_early_rounding) ... ok
+test_invalid_temperatures (test_task_b_baseline.BaselineTests.test_invalid_temperatures) ... ok
+test_limits_and_late_kept (test_task_b_baseline.BaselineTests.test_limits_and_late_kept) ... ok
+test_odd_median_and_mad (test_task_b_baseline.BaselineTests.test_odd_median_and_mad) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.003s
+
+OK

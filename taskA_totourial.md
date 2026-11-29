@@ -8,9 +8,26 @@ Tất cả lệnh dưới đây chạy bằng **PowerShell tại project root**:
 Set-Location C:\lab4-bigdata
 ```
 
-## 1. Task A nằm ở đâu trong toàn bộ Lab 4?
+## 1. Phạm vi chính thức của Task A - Producer
 
-Task A có hai giai đoạn khác nhau:
+Theo bảng phân vai của đề bài, Task A là vai trò **Producer** và có đúng bốn nhiệm vụ chính:
+
+| Nhiệm vụ của A | Kết quả cần có |
+|---|---|
+| Chạy `preflight` | Input được xác minh, có `work/input_check.json` và `work/handoff.json` |
+| Bật Action Server | Server lắng nghe ở `http://127.0.0.1:8765` |
+| Chạy 3 lần Spark Structured Streaming (T3) | `first`, `restart`, `replay` chứng minh checkpoint và idempotency |
+| Chạy probe G03 và G04 | G03 trả `403`, G04 trả `409`, cả hai có `passed: true` |
+
+Câu hỏi bảo vệ của A:
+
+> Vì sao checkpoint của Spark không đủ để chặn phiếu trùng ở hệ thống bên ngoài?
+
+B và C không phải phần code mà A phải viết. Tuy nhiên A phải sử dụng artifact do B/C tạo ra: baseline, candidate policy và lock receipt. Dưới đây là toàn bộ pipeline để người tiếp theo biết điều kiện đầu vào và thứ tự chạy.
+
+## 1.1. Task A nằm ở đâu trong toàn bộ Lab 4?
+
+Thứ tự phụ thuộc của toàn hệ thống là:
 
 ```text
 A - Chuẩn bị input và handoff
@@ -38,7 +55,7 @@ E/T5 - Audit chain và dashboard
 
 | Phần | Việc chính | Đầu ra người sau cần dùng |
 |---|---|---|
-| A - Preparation | Kiểm tra Starter, checksum và upstream handoff | `work/input_check.json`, `work/handoff.json`, `work/gold_context.json` |
+| A - Preflight / Preparation | Kiểm tra Starter, checksum và upstream handoff | `work/input_check.json`, `work/handoff.json`, `work/gold_context.json` |
 | B/T1 - Baseline | Tính trạng thái bình thường cho 20 sensor | `work/baseline.json` |
 | C/T2 - Evaluation | Tính score, đánh giá 600 validation rows, chọn policy | `work/validation_report.json`, `work/candidate_policy.json` |
 | A - Producer/T3 | Chạy Spark 3 lần và kiểm tra G03/G04 | `work/stream_run_*.json`, `work/G03.json`, `work/G04.json` |

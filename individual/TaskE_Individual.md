@@ -50,14 +50,14 @@ flowchart LR
 | File | Vai trò |
 |---|---|
 | `templates/audit_impl.py` — `verify_audit()` | Hàm E tự viết |
-| `tests/test_task_e_audit.py` | 11 test, dùng `common.digest` của server làm oracle |
+| `tests/test_task_e_audit.py` | 12 test, dùng `common.digest` của server làm oracle |
 | `src/action_core.py` — `append()` / `anchor()` | Cách server ghi chain và xuất anchor |
 | `tools/audit_challenge.py` | Tạo 4 bản sửa và gọi `verify_audit` |
 | `tools/build_dashboard.py` | Từ chối render nếu `verify_audit` = False; ghi OpenLineage |
 
 ## 4. Kết quả
 
-- Unit test: 29/29 OK (11 của E).
+- Unit test: 29/29 OK (12 của E).
 - G02: analyst review → HTTP 403 `role required: reviewer`.
 - G12: 4/4 case pass, anchor `count = 619`.
 - Dashboard: 6/6 section, 3 ticket, lineage START/COMPLETE chung `runId`.

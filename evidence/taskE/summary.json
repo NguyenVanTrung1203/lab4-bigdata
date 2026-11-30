@@ -7,7 +7,7 @@
   "policy_id": "e2493a72eb2c27985661b37d373082acc5e71e6cce46a32abb36d5878aab853e",
   "decision_code_sha256": "b9c54f31afe48bd62c947ac6af21d4d9666943af3aaee6cc232079cec96961b4",
   "audit_impl_sha256": "93a120a16db07eaff5ad5b23191e29e4b1fd6f90c6f41c9dc0e7cfd7b119ad51",
-  "unit_tests": "29/29 OK (8 public + 10 Task B + 11 Task E)",
+  "unit_tests": "29/29 OK (8 public + 9 Task B + 12 Task E)",
   "G02": {
     "probe": "viewer-review",
     "expected": 403,

@@ -47,7 +47,7 @@ Anchor (`/anchor`, chỉ role `owner` = `operator.token`) = `{"count": N, "last_
 ## 3. Kiểm thử đơn vị
 
 ```bash
-python -m unittest discover -s tests -v      # 29/29 OK: 8 public + 10 B + 11 E
+python -m unittest discover -s tests -v      # 29/29 OK: 8 public + 9 B + 12 E
 ```
 
 Test E dựng chain bằng chính `common.digest` của server rồi kiểm tra: original, edited,

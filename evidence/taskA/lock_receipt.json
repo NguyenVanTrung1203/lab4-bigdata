@@ -1,0 +1,8 @@
+{
+  "policy_id": "e2493a72eb2c27985661b37d373082acc5e71e6cce46a32abb36d5878aab853e",
+  "locked_at_utc": "2026-11-29T08:23:25.779057+00:00",
+  "mode": "student-self-simulation",
+  "decision_code_sha256": "b9c54f31afe48bd62c947ac6af21d4d9666943af3aaee6cc232079cec96961b4",
+  "trusted_input_manifest_sha256": "1a4a8475166bea72626ea3b4fc4fdf84b1681dac18f7fa58844b7e60b7fc806e",
+  "handoff_sha256": "3b239837c46f0b45324ac07ad861251518dfbb4be2ce994c5c2923b122e48f0a"
+}

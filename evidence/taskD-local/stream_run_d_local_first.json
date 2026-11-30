@@ -1,0 +1,33 @@
+{
+  "runtime": {
+    "mode": "python",
+    "master": "local[2]",
+    "host": "LAPTOP-B3JR8RTG",
+    "python": "3.14.4",
+    "claim": "Python HTTP batches only; NOT Spark/checkpoint/distributed evidence.",
+    "wall_seconds": 0.09831038399988756
+  },
+  "batches": [
+    {
+      "batch_id": 0,
+      "input_rows": 200,
+      "new_decisions": 200,
+      "replays": 0,
+      "callback_seconds": 0.04091728299999886
+    },
+    {
+      "batch_id": 1,
+      "input_rows": 200,
+      "new_decisions": 200,
+      "replays": 0,
+      "callback_seconds": 0.026992401000143218
+    },
+    {
+      "batch_id": 2,
+      "input_rows": 200,
+      "new_decisions": 200,
+      "replays": 0,
+      "callback_seconds": 0.026928683000051024
+    }
+  ]
+}

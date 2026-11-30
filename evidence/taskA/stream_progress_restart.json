@@ -1,0 +1,37 @@
+[
+  {
+    "id": "92f05ae0-eefe-4a87-9b70-0de9f8be775a",
+    "runId": "15894ab9-b4c2-4d20-832b-cad0c032e8f9",
+    "name": null,
+    "timestamp": "2026-11-29T09:51:44.664Z",
+    "batchId": 3,
+    "batchDuration": 19,
+    "numInputRows": 0,
+    "inputRowsPerSecond": 0.0,
+    "processedRowsPerSecond": 0.0,
+    "durationMs": {
+      "latestOffset": 2,
+      "triggerExecution": 18
+    },
+    "stateOperators": [],
+    "sources": [
+      {
+        "description": "FileStreamSource[file:/C:/lab4-bigdata/data/events/test]",
+        "startOffset": {
+          "logOffset": 2
+        },
+        "endOffset": {
+          "logOffset": 2
+        },
+        "latestOffset": null,
+        "numInputRows": 0,
+        "inputRowsPerSecond": 0.0,
+        "processedRowsPerSecond": 0.0
+      }
+    ],
+    "sink": {
+      "description": "ForeachBatchSink",
+      "numOutputRows": -1
+    }
+  }
+]

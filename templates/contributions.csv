@@ -1,0 +1,6 @@
+member,technical_role,code_commit_or_hash,evidence_path,cross_check,individual_demo
+A,Input integrity and producer/stream operation,,,,
+B,Baseline and cutoff verification,,,,
+C,Scoring metrics and validation selection,,,,
+D,Semantic key independent review and recovery,74cc4fb,TaskD_Tutorial.md;evidence/taskD-local/summary.json;evidence/taskD-local/unit_tests.txt;evidence/taskD-local/source_cross_check.json,17/17 unit tests; 10/10 additional key checks; G05-G11 local PASS; 5/5 source records verified after review; decision code hash matches policy lock; shared Spark run pending,Prepared: semantic key; independent review; HTTP 503 recovery; dedup=1; 3 distinct tickets; repeated dispatch=0
+E,Audit verification and dashboard,,,,

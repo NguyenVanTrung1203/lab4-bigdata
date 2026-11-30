@@ -1,6 +1,6 @@
 id,probe,expected,observed,evidence_path
 G01,Invalid credential,401 and no business-state mutation,,
-G02,Analyst review attempt,403 with no approval,LOCAL PASS: HTTP 403 role required: reviewer; decision still PENDING,evidence/taskE/G02.json;evidence/taskE/summary.json
+G02,Analyst review attempt,403 with no approval,LOCAL PASS: HTTP 403 role required: reviewer; decision still PENDING,work/G02.json
 G03,Self-approval despite overlapping role,403 with no approval,,
 G04,Changed decision payload,409 with no altered decision,,
 G05,Short review reason,400 and still pending,LOCAL PASS: HTTP 400; pending unchanged,evidence/taskD-local/G05.json;evidence/taskD-local/summary.json
@@ -10,4 +10,4 @@ G08,Three approvals and two rejections,three outbox entries and two rejected,LOC
 G09,Pause then dispatch,409 and zero new effects,LOCAL PASS: HTTP 409 while paused; 3 pending outbox; 0 tickets; resume HTTP 200,evidence/taskD-local/paused.json;evidence/taskD-local/blocked.json;evidence/taskD-local/resumed.json;evidence/taskD-local/summary.json
 G10,Fault after receiver commit,503 with one ticket and sender still pending,LOCAL PASS: HTTP 503; 1 ticket; 3 pending outbox,evidence/taskD-local/failure.json;evidence/taskD-local/summary.json
 G11,Retry and another dispatch,three distinct tickets then zero new effects,LOCAL PASS: delivered=3; dedup=1; 3 distinct tickets; repeat delivered=0,evidence/taskD-local/recovered.json;evidence/taskD-local/repeated.json;evidence/taskD-local/summary.json
-G12,Edit truncate or rehash audit copies,external-anchor verification rejects mutations,LOCAL PASS: 4/4 cases original=True edited=False truncated=False rehash_with_old_anchor=False; anchor count=619,evidence/taskE/audit_challenge.json;evidence/taskE/ta_anchor.json;evidence/taskE/final_snapshot.json;evidence/taskE/summary.json
+G12,Edit truncate or rehash audit copies,external-anchor verification rejects mutations,LOCAL PASS: 4/4 cases original=True edited=False truncated=False rehash_with_old_anchor=False,work/audit_challenge.json;work/ta_anchor.json;work/final_snapshot.json

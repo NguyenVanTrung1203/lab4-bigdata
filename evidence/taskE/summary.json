@@ -1,0 +1,89 @@
+{
+  "task": "E",
+  "role": "Analyst / audit verifier",
+  "scope": "Local functional verification",
+  "runtime": "Python HTTP batches (--mode python); Spark evidence comes from member A",
+  "spark_evidence": false,
+  "policy_id": "e2493a72eb2c27985661b37d373082acc5e71e6cce46a32abb36d5878aab853e",
+  "decision_code_sha256": "b9c54f31afe48bd62c947ac6af21d4d9666943af3aaee6cc232079cec96961b4",
+  "audit_impl_sha256": "93a120a16db07eaff5ad5b23191e29e4b1fd6f90c6f41c9dc0e7cfd7b119ad51",
+  "unit_tests": "29/29 OK (8 public + 10 Task B + 11 Task E)",
+  "G02": {
+    "probe": "viewer-review",
+    "expected": 403,
+    "observed": 403,
+    "expected_error": "role required: reviewer",
+    "passed": true,
+    "response": {
+      "error": "role required: reviewer"
+    }
+  },
+  "anchor": {
+    "count": 619,
+    "last_hash": "f90f6af3c592c2d187e4dd782c79083660cb3ee78072f916144d3cf892a13c11"
+  },
+  "G12": [
+    {
+      "case": "original",
+      "expected": true,
+      "observed": true,
+      "pass": true
+    },
+    {
+      "case": "edited",
+      "expected": false,
+      "observed": false,
+      "pass": true
+    },
+    {
+      "case": "truncated",
+      "expected": false,
+      "observed": false,
+      "pass": true
+    },
+    {
+      "case": "rehash_with_old_anchor",
+      "expected": false,
+      "observed": false,
+      "pass": true
+    }
+  ],
+  "dashboard": {
+    "decision_count": 600,
+    "routes": {
+      "NORMAL": 467,
+      "ALERT": 113,
+      "HOLD": 20
+    },
+    "statuses": {
+      "RECORDED": 487,
+      "PENDING": 108,
+      "DISPATCHED": 3,
+      "REJECTED": 2
+    },
+    "receiver_tickets": 3,
+    "audit_ok": true,
+    "audit_anchor": {
+      "count": 619,
+      "last_hash": "f90f6af3c592c2d187e4dd782c79083660cb3ee78072f916144d3cf892a13c11"
+    },
+    "callback_sample_count": 6,
+    "callback_p95_seconds": 0.12304889999904844,
+    "timing_scope": "Observed bounded callback time, not event-to-action latency or an SLO.",
+    "historical_gold_rows": 20
+  },
+  "lineage_event_types": [
+    "START",
+    "COMPLETE"
+  ],
+  "files": {
+    "audit_challenge.json": "ae6165039064b6f3095ebeaf9a1354c773dd1c92e6a8e87d02a8cedddb169301",
+    "dashboard.html": "23e452c43ec98d9d4f0c42f05660b4ae3d1085ab999f614d7e6005d9284e3a9b",
+    "dashboard_summary.json": "237009e90eedf35612b4b4074a981359c76eddfd787df05168958b9f4ca7c106",
+    "final_snapshot.json": "ae528483ba75808dce3a5d540999b463d104b172b902d747fc0bd8178ffd5dbf",
+    "G02.json": "142801e7f0ea8a683690635fb2a7e431878026808ee55ac9d0abab84061d6a57",
+    "lineage_dashboard.jsonl": "686e48780e6eeaca98e8d195043905621b63b7ce4b5d64d703c2fe7bfc7b08bc",
+    "ta_anchor.json": "ca3f23a4a4360a64d8d0121ad55da89a1347d739ed9cdb0b467c07abc7258d91",
+    "unit_tests.txt": "83419a10da14b5ec83a22bb8ae439788d01451872a73a076d84c22420e0f1e11"
+  }
+}

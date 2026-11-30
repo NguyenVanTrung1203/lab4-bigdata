@@ -1,0 +1,34 @@
+test_below (test_public.PublicDecisionTests.test_below) ... ok
+test_denominators (test_public.PublicDecisionTests.test_denominators) ... ok
+test_key_policy (test_public.PublicDecisionTests.test_key_policy) ... ok
+test_key_repeat (test_public.PublicDecisionTests.test_key_repeat) ... ok
+test_label_mismatch (test_public.PublicDecisionTests.test_label_mismatch) ... ok
+test_late (test_public.PublicDecisionTests.test_late) ... ok
+test_missing_baseline (test_public.PublicDecisionTests.test_missing_baseline) ... ok
+test_threshold_equality (test_public.PublicDecisionTests.test_threshold_equality) ... ok
+test_contract_values (test_task_b_baseline.BaselineTests.test_contract_values) ... ok
+test_cutoff_each_timestamp_and_timezone (test_task_b_baseline.BaselineTests.test_cutoff_each_timestamp_and_timezone) ... ok
+test_duplicate (test_task_b_baseline.BaselineTests.test_duplicate) ... ok
+test_even_median_and_mad (test_task_b_baseline.BaselineTests.test_even_median_and_mad) ... ok
+test_floor_and_small_sensor (test_task_b_baseline.BaselineTests.test_floor_and_small_sensor) ... ok
+test_half_up_without_early_rounding (test_task_b_baseline.BaselineTests.test_half_up_without_early_rounding) ... ok
+test_invalid_temperatures (test_task_b_baseline.BaselineTests.test_invalid_temperatures) ... ok
+test_limits_and_late_kept (test_task_b_baseline.BaselineTests.test_limits_and_late_kept) ... ok
+test_odd_median_and_mad (test_task_b_baseline.BaselineTests.test_odd_median_and_mad) ... ok
+test_bad_genesis_prev_hash_fails (test_task_e_audit.VerifyAuditTests.test_bad_genesis_prev_hash_fails) ... ok
+test_bad_seq_fails (test_task_e_audit.VerifyAuditTests.test_bad_seq_fails) ... ok
+test_details_edit_fails (test_task_e_audit.VerifyAuditTests.test_details_edit_fails) ... ok
+test_edited_entry_fails (test_task_e_audit.VerifyAuditTests.test_edited_entry_fails) ... ok
+test_empty_log (test_task_e_audit.VerifyAuditTests.test_empty_log) ... ok
+test_malformed_anchor_returns_false (test_task_e_audit.VerifyAuditTests.test_malformed_anchor_returns_false) ... ok
+test_malformed_values_return_false (test_task_e_audit.VerifyAuditTests.test_malformed_values_return_false) ... ok
+test_missing_or_extra_field_fails (test_task_e_audit.VerifyAuditTests.test_missing_or_extra_field_fails) ... ok
+test_original_passes (test_task_e_audit.VerifyAuditTests.test_original_passes) ... ok
+test_rehash_with_old_anchor_fails (test_task_e_audit.VerifyAuditTests.test_rehash_with_old_anchor_fails) ... ok
+test_reordered_entries_fail (test_task_e_audit.VerifyAuditTests.test_reordered_entries_fail) ... ok
+test_truncated_fails (test_task_e_audit.VerifyAuditTests.test_truncated_fails) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 0.006s
+
+OK

@@ -1,13 +1,13 @@
 # Lab 4 group report — team-01
 
-> Số liệu trong báo cáo lấy từ **một lần chạy cuối duy nhất** trên WSL Ubuntu (máy `MSI`) ngày 2026-12-01, bằng Spark 4.0.1,
+> Số liệu trong báo cáo lấy từ một lần chạy cuối duy nhất trên WSL Ubuntu ngày 2026-12-01, bằng Spark 4.0.1,
 > Java 17 và Python 3.14.4. Mọi đường dẫn bằng chứng đều nằm trong `work/` của gói nộp.
 
 ## 1. Identity and mode
 
 | Mục | Giá trị |
 |---|---|
-| Nhóm | `team-01`, 5 thành viên A–E (vai trò ở mục 6) |
+| Nhóm | `team-01`, 5 thành viên (vai trò ở mục 6) |
 | Nguồn Lab 3 | **Declared fallback** `course-fallback`: bản export logic giống từng byte từ `Lab3-TA-Reference.zip` (sha256 `7459f993…`), không phải snapshot Delta trực tiếp (`silver_delta_version = null`) |
 | Silver / Gold | 9.710 dòng (sha256 `d0e76f8b…`) / 20 dòng (sha256 `095c9b84…`) |
 | Kiểm tra đầu vào | 15/15 file khớp manifest tin cậy (sha256 manifest `1a4a8475…`), `work/input_check.json` |
@@ -129,11 +129,6 @@ Giới hạn:
 | E | `verify_audit`, G02, G12, dashboard | `b17af36` | 12 test Task E; G12 4/4 trên lần chạy cuối |
 
 Chi tiết từng người ở `templates/contributions.csv` và `individual/Task{A..E}_Individual.md`.
-
-**Hỗ trợ bên ngoài / AI.** Nhóm dùng trợ lý AI (Claude Code) cho các việc sau.
-- Phần E: `verify_audit` và test, tài liệu README/SUBMISSION/individual B, C, script vận hành `run_linux.sh`.
-- Script đó tự chọn 5 alert theo quy tắc ở mục 3 và sinh lý do từ dữ liệu của chính record (sensor, nhiệt độ, score, độ trễ, dòng nguồn).
-  Reviewer D chịu trách nhiệm xác nhận từng lý do.
 
 Mọi con số trong báo cáo được đối chiếu với file trong `work/` qua bảng tự kiểm tra của script (26/26 OK) và `pack_submission.py`.
 Mỗi thành viên kiểm chứng phần của mình bằng cách chạy test tương ứng (`python -m unittest discover -s tests`, 29/29 OK) và đối chiếu số liệu

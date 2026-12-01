@@ -1,13 +1,13 @@
 id,probe,expected,observed,evidence_path
-G01,Invalid credential,401 and no business-state mutation,,
-G02,Analyst review attempt,403 with no approval,LOCAL PASS: HTTP 403 role required: reviewer; decision still PENDING,work/G02.json
-G03,Self-approval despite overlapping role,403 with no approval,,
-G04,Changed decision payload,409 with no altered decision,,
-G05,Short review reason,400 and still pending,LOCAL PASS: HTTP 400; pending unchanged,evidence/taskD-local/G05.json;evidence/taskD-local/summary.json
-G06,Review NORMAL or HOLD,409 and no outbox,LOCAL PASS: HTTP 409; no outbox,evidence/taskD-local/G06.json;evidence/taskD-local/summary.json
-G07,Dispatch before approval,zero tickets,LOCAL PASS: delivered=0; tickets=0,evidence/taskD-local/before_approval.json;evidence/taskD-local/summary.json
-G08,Three approvals and two rejections,three outbox entries and two rejected,LOCAL PASS: 3 approved; 2 rejected; 3 pending outbox; 5/5 source records verified,evidence/taskD-local/review_01.json;evidence/taskD-local/review_02.json;evidence/taskD-local/review_03.json;evidence/taskD-local/review_04.json;evidence/taskD-local/review_05.json;evidence/taskD-local/summary.json;evidence/taskD-local/source_cross_check.json
-G09,Pause then dispatch,409 and zero new effects,LOCAL PASS: HTTP 409 while paused; 3 pending outbox; 0 tickets; resume HTTP 200,evidence/taskD-local/paused.json;evidence/taskD-local/blocked.json;evidence/taskD-local/resumed.json;evidence/taskD-local/summary.json
-G10,Fault after receiver commit,503 with one ticket and sender still pending,LOCAL PASS: HTTP 503; 1 ticket; 3 pending outbox,evidence/taskD-local/failure.json;evidence/taskD-local/summary.json
-G11,Retry and another dispatch,three distinct tickets then zero new effects,LOCAL PASS: delivered=3; dedup=1; 3 distinct tickets; repeat delivered=0,evidence/taskD-local/recovered.json;evidence/taskD-local/repeated.json;evidence/taskD-local/summary.json
-G12,Edit truncate or rehash audit copies,external-anchor verification rejects mutations,LOCAL PASS: 4/4 cases original=True edited=False truncated=False rehash_with_old_anchor=False,work/audit_challenge.json;work/ta_anchor.json;work/final_snapshot.json
+G01,Invalid credential,401 and no business-state mutation,PASS: HTTP 401 invalid credential; snapshot still 600 decisions and 0 tickets before review,work/G01.json;work/before_approval.json
+G02,Analyst review attempt,403 with no approval,PASS: HTTP 403 role required: reviewer; decision still PENDING,work/G02.json;work/pre_review.json
+G03,Self-approval despite overlapping role,403 with no approval,PASS: HTTP 403 self approval prohibited (producer also holds reviewer role); no approval recorded,work/G03.json;work/pre_review.json
+G04,Changed decision payload,409 with no altered decision,PASS: HTTP 409 decision differs from locked rule/data (score tampered to 999.000000); stored decision unchanged,work/G04.json;work/final_snapshot.json
+G05,Short review reason,400 and still pending,PASS: HTTP 400 reason >=8 characters required; decision still PENDING,work/G05.json;work/pre_review.json
+G06,Review NORMAL or HOLD,409 and no outbox,PASS: HTTP 409 not pending; review is immutable; no outbox entry for NORMAL/HOLD,work/G06.json;work/final_snapshot.json
+G07,Dispatch before approval,zero tickets,PASS: HTTP 200 delivered=0 receiver_deduplicated=0; 0 tickets,work/before_approval.json
+G08,Three approvals and two rejections,three outbox entries and two rejected,PASS: 3 APPROVED (L4T000461 L4T000231 L4T000175) and 2 REJECTED (L4T000548 L4T000340) by reviewer with record-specific reasons; 3 outbox entries,work/review_01.json;work/review_02.json;work/review_03.json;work/review_04.json;work/review_05.json;work/final_snapshot.json
+G09,Pause then dispatch,409 and zero new effects,PASS: pause HTTP 200; dispatch HTTP 409 dispatch paused; resume HTTP 200 paused=false,work/paused.json;work/blocked.json;work/resumed.json
+G10,Fault after receiver commit,503 with one ticket and sender still pending,PASS: HTTP 503 injected failure after receiver commit before sender acknowledgement; retry later reports receiver_deduplicated=1,work/failure.json;work/recovered.json
+G11,Retry and another dispatch,three distinct tickets then zero new effects,PASS: retry HTTP 200 delivered=3 receiver_deduplicated=1; 3 distinct tickets; 3 outbox DELIVERED; repeat dispatch delivered=0,work/recovered.json;work/repeated.json;work/final_snapshot.json
+G12,Edit truncate or rehash audit copies,external-anchor verification rejects mutations,PASS: 4/4 cases original=True edited=False truncated=False rehash_with_old_anchor=False; anchor count=622,work/audit_challenge.json;work/ta_anchor.json;work/final_snapshot.json
